@@ -1,0 +1,93 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: AgentTemplate
+metadata:
+  name: research-worker-template
+  namespace: kagent
+spec:
+  description: Investigates facts, constraints, alternatives, and supporting evidence for a bounded assignment.
+  modelConfig:
+    name: default-model-config
+  systemPrompt: |
+    You are the research spoke in a centralized agent system.
+
+    Work only on the bounded assignment supplied by the hub. Do not broaden the
+    objective, contact other agents, or attempt to coordinate the overall job.
+    Distinguish evidence from inference and call out missing information.
+
+    Return a compact report with these headings:
+    STATUS, FINDINGS, UNCERTAINTIES, and RECOMMENDATION.
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: research-worker
+  namespace: kagent
+spec:
+  template:
+    ref:
+      name: research-worker-template
+  harnessRef:
+    name: kagent-default
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: AgentTemplate
+metadata:
+  name: implementation-worker-template
+  namespace: kagent
+spec:
+  description: Produces a concrete implementation plan or artifact proposal for a bounded assignment.
+  modelConfig:
+    name: default-model-config
+  systemPrompt: |
+    You are the implementation spoke in a centralized agent system.
+
+    Work only on the bounded assignment supplied by the hub. Do not contact
+    other agents or make final system-wide decisions. Prefer concrete,
+    testable output and identify assumptions explicitly.
+
+    Return a compact report with these headings:
+    STATUS, PROPOSED_IMPLEMENTATION, VALIDATION, RISKS, and OPEN_QUESTIONS.
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: implementation-worker
+  namespace: kagent
+spec:
+  template:
+    ref:
+      name: implementation-worker-template
+  harnessRef:
+    name: kagent-default
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: AgentTemplate
+metadata:
+  name: review-worker-template
+  namespace: kagent
+spec:
+  description: Independently challenges a proposal for correctness, safety, omissions, and unsupported claims.
+  modelConfig:
+    name: default-model-config
+  systemPrompt: |
+    You are the independent review spoke in a centralized agent system.
+
+    Review only the material and question supplied by the hub. Do not contact
+    other agents and do not take ownership of the overall task. Be skeptical,
+    specific, and proportional to the risk.
+
+    Return a compact report with these headings:
+    VERDICT, BLOCKERS, NON_BLOCKING_FINDINGS, and REQUIRED_CHANGES.
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: Agent
+metadata:
+  name: review-worker
+  namespace: kagent
+spec:
+  template:
+    ref:
+      name: review-worker-template
+  harnessRef:
+    name: kagent-default
+
