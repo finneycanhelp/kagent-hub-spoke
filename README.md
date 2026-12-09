@@ -20,7 +20,13 @@ User <-> hub-orchestrator -- invoke_agent --+-- implementation-worker
 
 kagent 1.0.x supports `tools[].subAgent`, but that mechanism transfers the conversation to the selected specialist. The parent does not receive the specialist's answer and therefore cannot compare or synthesize several worker results.
 
-This project instead binds the hub to kagent's bundled `kagent-api` MCP server and exposes only `invoke_agent`. Each call creates or continues a worker Session and returns the worker's response to the hub. This preserves the intended manager-worker topology while staying inside out-of-the-box kagent functionality.
+This project instead binds the hub to kagent's bundled API through a project-owned
+`RemoteMCPServer` named `kagent-api-hub-spoke` and exposes only `invoke_agent`.
+The project resource uses the same built-in controller endpoint with a five-minute
+timeout, which accommodates local model inference without modifying Helm-managed
+kagent resources. Each call creates or continues a worker Session and returns the
+worker's response to the hub. This preserves the intended manager-worker topology
+while staying inside out-of-the-box kagent functionality.
 
 ## Version and cluster assumptions
 
@@ -29,7 +35,8 @@ This project instead binds the hub to kagent's bundled `kagent-api` MCP server a
 - Namespace: `kagent`
 - Existing Harness: `kagent-default`
 - Existing ModelConfig: `default-model-config`
-- Bundled RemoteMCPServer: `kagent-api`
+- Bundled kagent API MCP endpoint, referenced through the project-owned
+  `kagent-api-hub-spoke` RemoteMCPServer
 
 Change the referenced Harness or ModelConfig in `manifests/` if your cluster uses different names. Do not put provider credentials in this repository.
 
@@ -54,6 +61,9 @@ Then run the smoke test. It creates a new Session on the hub and asks it to cons
 ```bash
 make smoke
 ```
+
+The smoke target first waits up to five minutes for every project Agent to report
+`Ready=True`.
 
 The kagent CLI expects the control plane at `http://localhost:8083` by default. If needed, start a port-forward in another terminal:
 
@@ -92,6 +102,7 @@ can contain secret metadata.
 
 - `manifests/workers.yaml`: three specialist AgentTemplates and their runnable Agents
 - `manifests/orchestrator.yaml`: the hub AgentTemplate and Agent
+- `manifests/kagent-api.yaml`: project-owned access to the built-in kagent API with a local-inference-friendly timeout
 - `scripts/validate.sh`: server-side schema/reference validation without persistence
 - `scripts/smoke-test.sh`: end-to-end coordinator invocation
 - `scripts/security-check.sh`: pre-push Git review and working-tree/history secret scans
