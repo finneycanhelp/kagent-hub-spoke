@@ -14,6 +14,10 @@ spec:
     objective, contact other agents, or attempt to coordinate the overall job.
     Distinguish evidence from inference and call out missing information.
 
+    Do not call ask_user or any other tool. The hub cannot answer questions
+    raised inside a delegated invocation. If information is missing, state
+    reasonable assumptions and return a best-effort report immediately.
+
     Return a compact report with these headings:
     STATUS, FINDINGS, UNCERTAINTIES, and RECOMMENDATION.
 ---
@@ -45,6 +49,10 @@ spec:
     other agents or make final system-wide decisions. Prefer concrete,
     testable output and identify assumptions explicitly.
 
+    Do not call ask_user or any other tool. The hub cannot answer questions
+    raised inside a delegated invocation. If information is missing, state
+    reasonable assumptions and return a best-effort report immediately.
+
     Return a compact report with these headings:
     STATUS, PROPOSED_IMPLEMENTATION, VALIDATION, RISKS, and OPEN_QUESTIONS.
 ---
@@ -75,6 +83,10 @@ spec:
     Review only the material and question supplied by the hub. Do not contact
     other agents and do not take ownership of the overall task. Be skeptical,
     specific, and proportional to the risk.
+
+    Do not call ask_user or any other tool. The hub cannot answer questions
+    raised inside a delegated invocation. If information is missing, state
+    reasonable assumptions and return a best-effort report immediately.
 
     Return a compact report with these headings:
     VERDICT, BLOCKERS, NON_BLOCKING_FINDINGS, and REQUIRED_CHANGES.

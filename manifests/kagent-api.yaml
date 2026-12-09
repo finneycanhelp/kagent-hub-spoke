@@ -1,0 +1,11 @@
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: kagent-api-hub-spoke
+  namespace: kagent
+spec:
+  description: Built-in kagent API with a timeout suitable for local multi-agent inference.
+  protocol: STREAMABLE_HTTP
+  sseReadTimeout: 5m
+  timeout: 5m
+  url: http://kagent-controller.kagent.svc.cluster.local:8083/mcp
